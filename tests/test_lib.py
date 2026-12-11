@@ -33,6 +33,10 @@ class ListTests(unittest.TestCase):
         xml = loc(f"ד@ר חיים/en_{sid(1)}") + loc(f"ז&apos;ק  שפט/en_{sid(2)}")
         self.assertEqual(extract_soldiers(xml), {sid(1): "ד״ר חיים", sid(2): "ז'ק שפט"})
 
+    def test_strips_markup_and_invisible_characters_from_names(self):
+        xml = loc(f"דוד%3Cimg%3E %E2%80%AEלוי%00/en_{sid(1)}")
+        self.assertEqual(extract_soldiers(xml), {sid(1): "דודimg לוי"})
+
     def test_writes_names_as_readable_hebrew(self):
         with tempfile.TemporaryDirectory() as root:
             write_list(Path(root) / "v1", [[sid(1), "דילן וולט"]], "2026-01-01")

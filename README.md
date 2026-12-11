@@ -33,7 +33,7 @@ Nothing to do. Once a quarter, open the link and `/card/` a few times and check 
 | It keeps failing with "may be blocking this job" | Follow [Manual update](#manual-update). Do not disguise the browser or add proxies. Ask izkor@mod.gov.il to allow the job. |
 | It fails with "Count dropped" | Check izkor's sitemap. If the change is real, adjust the limits in `scripts/lib.py`. |
 | The schedule is switched off | **Actions** tab, choose the workflow, then **Enable**. |
-| Visitors see "דף לא נמצא" | izkor changed its addresses. Update the address in `site/redirect.js`, `site/card/card.js` and the code samples in `site/embed/index.html`, and the pattern in `scripts/lib.py`. |
+| Visitors see "דף לא נמצא" | izkor changed its addresses. Update `URL_TEMPLATE` and the pattern in `scripts/lib.py`, and `TARGET` in `site/redirect.js`, then run the job. The card and apps that read `url` from `manifest.json` follow by themselves. |
 | The job fails on `runs-on` | GitHub retired the `ubuntu-24.04` image. Change it in `.github/workflows/publish.yml`. |
 
 ## Manual update
