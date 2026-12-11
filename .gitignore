@@ -2,6 +2,7 @@
 .browsers/
 __pycache__/
 site/data.next/
+site/api/v1.next/
 
 # Internal notes, kept off the public repository
 HANDOFF.md

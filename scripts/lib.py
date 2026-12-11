@@ -1,5 +1,6 @@
 """Pure list handling. No network and no third-party packages."""
 
+import html
 import json
 import re
 import shutil
@@ -17,14 +18,23 @@ SOLDIER_URL = re.compile(r"https?://(?:www\.)?izkor\.gov\.il/+([^/]+)/en_([0-9a-
 HEBREW = re.compile(r"[֐-׿]")
 
 
-def extract_ids(xml):
-    """A soldier page is /<Hebrew name>/en_<id>. English, cemetery and monument pages are skipped."""
-    ids = {}
+def clean_name(slug):
+    """izkor writes @ in page addresses where a Hebrew name has gershayim, as in ד״ר."""
+    name = html.unescape(unquote(slug)).replace("@", "\u05f4")
+    return " ".join(name.split())
+
+
+def extract_soldiers(xml):
+    """Return {id: name}. A soldier page is /<Hebrew name>/en_<id>; English,
+    cemetery and monument pages are skipped."""
+    soldiers = {}
     for loc in LOC.findall(xml):
         match = SOLDIER_URL.fullmatch(loc)
-        if match and HEBREW.search(unquote(match[1])):
-            ids[match[2]] = None
-    return list(ids)
+        if match:
+            name = clean_name(match[1])
+            if HEBREW.search(name):
+                soldiers[match[2]] = name
+    return soldiers
 
 
 def merge_stable(old_ids, new_ids):
@@ -65,16 +75,16 @@ def read_list(directory):
     return ids
 
 
-def write_list(directory, ids, today):
+def write_list(directory, items, today):
     """Build the new folder beside the old one, then swap them."""
     directory = Path(directory)
     next_dir = directory.with_name(directory.name + ".next")
     shutil.rmtree(next_dir, ignore_errors=True)
     next_dir.mkdir(parents=True)
-    for n in range(ceil(len(ids) / CHUNK_SIZE)):
-        chunk = ids[n * CHUNK_SIZE : (n + 1) * CHUNK_SIZE]
-        (next_dir / f"{n}.json").write_text(json.dumps(chunk, separators=(",", ":")) + "\n", encoding="utf-8")
-    manifest = {"count": len(ids), "chunk": CHUNK_SIZE, "checked": today}
+    for n in range(ceil(len(items) / CHUNK_SIZE)):
+        chunk = items[n * CHUNK_SIZE : (n + 1) * CHUNK_SIZE]
+        (next_dir / f"{n}.json").write_text(json.dumps(chunk, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    manifest = {"count": len(items), "chunk": CHUNK_SIZE, "checked": today}
     (next_dir / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
     shutil.rmtree(directory, ignore_errors=True)
     next_dir.rename(directory)

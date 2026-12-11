@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import quote
 
-from scripts.lib import check_count, extract_ids, merge_stable, read_list, write_list
+from scripts.lib import check_count, extract_soldiers, merge_stable, read_list, write_list
 
 
 def sid(n):
@@ -27,7 +27,16 @@ class ListTests(unittest.TestCase):
             loc("anniversary"),
             f"<url><loc>https://example.com/שם/en_{sid(6)}</loc></url>",
         ])
-        self.assertEqual(extract_ids(xml), [sid(1), sid(2)])
+        self.assertEqual(extract_soldiers(xml), {sid(1): "דילן וולט", sid(2): "ניר בן ארי"})
+
+    def test_cleans_names(self):
+        xml = loc(f"ד@ר חיים/en_{sid(1)}") + loc(f"ז&apos;ק  שפט/en_{sid(2)}")
+        self.assertEqual(extract_soldiers(xml), {sid(1): "ד״ר חיים", sid(2): "ז'ק שפט"})
+
+    def test_writes_names_as_readable_hebrew(self):
+        with tempfile.TemporaryDirectory() as root:
+            write_list(Path(root) / "v1", [[sid(1), "דילן וולט"]], "2026-01-01")
+            self.assertIn("דילן וולט", (Path(root) / "v1" / "0.json").read_text(encoding="utf-8"))
 
     def test_merge_keeps_positions_fills_gaps_and_appends(self):
         a, b, c, d, e = map(sid, range(1, 6))

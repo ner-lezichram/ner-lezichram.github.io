@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>הוספת נר זיכרון לאפליקציה</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<main>
+  <h1>הוספת נר זיכרון לאפליקציה שלכם</h1>
+  <p>כרטיס קטן שמציג בכל טעינה שם של חלל או חללה ממערכות ישראל, עם קישור לדף הזיכרון באתר ״יזכור״. אין מה להתקין.</p>
+  <iframe class="preview" src="../card/?theme=dark" title="נר זיכרון" width="320" height="220"></iframe>
+
+  <h2>אתר אינטרנט</h2>
+  <p>מתאים לכל אתר, בכל טכנולוגיה.</p>
+  <pre dir="ltr"><code id="snippet-html">&lt;iframe src="https://ner-lezichram.github.io/card/" title="נר זיכרון"
+        width="320" height="220" style="border:0" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+  <p>אפשר לשנות רוחב. כדי לקבוע צבעים הוסיפו לכתובת <code dir="ltr">?theme=light</code> או <code dir="ltr">?theme=dark</code>.</p>
+
+  <h2>React</h2>
+  <pre dir="ltr"><code id="snippet-react">&lt;iframe
+  src="https://ner-lezichram.github.io/card/"
+  title="נר זיכרון"
+  width={320}
+  height={220}
+  style={{ border: 0 }}
+  loading="lazy"
+/&gt;</code></pre>
+
+  <h2>Streamlit (גרסה 1.56 ומעלה)</h2>
+  <pre dir="ltr"><code id="snippet-streamlit">import streamlit as st
+
+st.iframe("https://ner-lezichram.github.io/card/", height=220)</code></pre>
+
+  <h2>אפליקציות לנייד</h2>
+  <p>מציגים את הכרטיס ב־WebView, ופותחים את הקישור ל״יזכור״ בדפדפן של המכשיר. <strong>הדוגמאות לנייד לא נבדקו על מכשיר.</strong></p>
+
+  <h3>React Native</h3>
+  <pre dir="ltr"><code id="snippet-react-native">import { Linking } from 'react-native';
+import { WebView } from 'react-native-webview';
+
+&lt;WebView
+  source={{ uri: 'https://ner-lezichram.github.io/card/' }}
+  style={{ height: 220 }}
+  onShouldStartLoadWithRequest={({ url }) =&gt; {
+    if (!url.startsWith('https://www.izkor.gov.il/')) return true;
+    Linking.openURL(url);
+    return false;
+  }}
+/&gt;</code></pre>
+
+  <h3>Flutter (webview_flutter, url_launcher)</h3>
+  <pre dir="ltr"><code id="snippet-flutter">final controller = WebViewController()
+  ..setJavaScriptMode(JavaScriptMode.unrestricted)
+  ..setNavigationDelegate(NavigationDelegate(
+    onNavigationRequest: (request) {
+      if (!request.url.startsWith('https://www.izkor.gov.il/')) {
+        return NavigationDecision.navigate;
+      }
+      launchUrl(Uri.parse(request.url), mode: LaunchMode.externalApplication);
+      return NavigationDecision.prevent;
+    },
+  ))
+  ..loadRequest(Uri.parse('https://ner-lezichram.github.io/card/'));
+
+// SizedBox(height: 220, child: WebViewWidget(controller: controller))</code></pre>
+
+  <h3>Android (Kotlin)</h3>
+  <pre dir="ltr"><code id="snippet-android">webView.settings.javaScriptEnabled = true
+webView.webViewClient = object : WebViewClient() {
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        if (request.url.host != "www.izkor.gov.il") return false
+        view.context.startActivity(Intent(Intent.ACTION_VIEW, request.url))
+        return true
+    }
+}
+webView.loadUrl("https://ner-lezichram.github.io/card/")</code></pre>
+
+  <h3>iOS (Swift)</h3>
+  <pre dir="ltr"><code id="snippet-ios">// webView.uiDelegate = self
+func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+             for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -&gt; WKWebView? {
+    if let url = navigationAction.request.url { UIApplication.shared.open(url) }
+    return nil
+}
+
+// webView.load(URLRequest(url: URL(string: "https://ner-lezichram.github.io/card/")!))</code></pre>
+
+  <h2>עיצוב משלכם: הנתונים עצמם</h2>
+  <p>הקובץ <code dir="ltr">manifest.json</code> אומר כמה שמות יש (<code dir="ltr">count</code>) וכמה בכל קובץ (<code dir="ltr">chunk</code>). כל קובץ הוא רשימה של זוגות <code dir="ltr">[id, name]</code>.</p>
+
+  <h3>JavaScript</h3>
+  <pre dir="ltr"><code id="snippet-js">const BASE = 'https://ner-lezichram.github.io/api/v1/';
+const get = async (file) =&gt; (await fetch(BASE + file)).json();
+
+const { count, chunk } = await get('manifest.json');
+const i = Math.floor(Math.random() * count);
+const list = await get(`${Math.floor(i / chunk)}.json`);
+const [id, name] = list[(i % chunk) % list.length];
+const url = `https://www.izkor.gov.il/en_${id}`;</code></pre>
+
+  <h3>Python</h3>
+  <pre dir="ltr"><code id="snippet-python">import json
+import random
+import urllib.request
+
+BASE = "https://ner-lezichram.github.io/api/v1/"
+
+def get(name):
+    with urllib.request.urlopen(BASE + name, timeout=10) as response:
+        return json.load(response)
+
+manifest = get("manifest.json")
+i = random.randrange(manifest["count"])
+chunk = get(f"{i // manifest['chunk']}.json")
+soldier_id, name = chunk[i % manifest["chunk"] % len(chunk)]
+url = f"https://www.izkor.gov.il/en_{soldier_id}"</code></pre>
+
+  <h2>רק קישור</h2>
+  <p>בכל מקום שאפשר לשים קישור (למשל בוט או אפליקציית שולחן העבודה): <a dir="ltr" href="https://ner-lezichram.github.io/">https://ner-lezichram.github.io/</a></p>
+
+  <h2>כללים</h2>
+  <ul>
+    <li>השאירו את הקרדיט ״מקור: אתר יזכור״ ואת הקישור לדף הזיכרון.</li>
+    <li>אל תשנו את השמות, ואל תציגו אותם ליד פרסומות או תוכן שאינו הולם.</li>
+    <li>הציגו שמות כטקסט בלבד, לא כ־HTML.</li>
+  </ul>
+</main>
+<script src="embed.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>נר זיכרון</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="card.css">
+</head>
+<body>
+  <main>
+    <span class="flame" aria-hidden="true"></span>
+    <p class="label">לזכרם</p>
+    <p class="name" id="name" aria-live="polite">…</p>
+    <!-- izkor refuses to load inside a frame, so its pages always open outside the card. -->
+    <a class="button" id="link" href="https://www.izkor.gov.il/fallen" target="_blank" rel="noopener">לדף הזיכרון</a>
+    <a class="credit" href="https://www.izkor.gov.il/" target="_blank" rel="noopener">מקור: אתר יזכור</a>
+  </main>
+  <script src="card.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""Rebuild site/data from izkor's published sitemap.
+"""Rebuild site/data and site/api/v1 from izkor's published sitemap.
 
     uv run python -m scripts.refresh                  fetch with a headless browser
     uv run python -m scripts.refresh a.xml b.xml      use sitemap files saved by hand
@@ -14,11 +14,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scripts.lib import LOC, check_count, extract_ids, merge_stable, read_list, write_list
+from scripts.lib import LOC, check_count, extract_soldiers, merge_stable, read_list, write_list
 
 SITE = "https://www.izkor.gov.il"
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "site" / "data"
+DATA_DIR = ROOT / "site" / "data"  # IDs only, for the QR link
+API_DIR = ROOT / "site" / "api" / "v1"  # [id, name] pairs, for the card and other apps
 
 READ_IN_PAGE = """async (path) => {
   const response = await fetch(path, { signal: AbortSignal.timeout(120000) });
@@ -53,12 +54,17 @@ def download():
 
 def main(files):
     xmls = [Path(f).read_text(encoding="utf-8") for f in files] if files else download()
-    found = list(dict.fromkeys(i for xml in xmls for i in extract_ids(xml)))
+    names = {}
+    for xml in xmls:
+        names.update(extract_soldiers(xml))
+    found = list(names)
     previous = read_list(DATA_DIR)
     check_count(len(found), len(previous))
 
     merged = merge_stable(previous, found)
-    write_list(DATA_DIR, merged, datetime.now(timezone.utc).date().isoformat())
+    today = datetime.now(timezone.utc).date().isoformat()
+    write_list(DATA_DIR, merged, today)
+    write_list(API_DIR, [[i, names[i]] for i in merged], today)
 
     added = len(set(merged) - set(previous))
     print(f"{len(merged)} soldiers ({added} added, {len(previous) + added - len(merged)} removed)")

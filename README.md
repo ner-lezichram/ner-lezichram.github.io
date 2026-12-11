@@ -4,18 +4,26 @@ A single link that sends each visitor to the memorial page of a random fallen so
 
 **Address (the one in the QR code):** https://ner-lezichram.github.io/
 
-Only page IDs are stored here. Names, stories and photos stay on izkor, which belongs to the Ministry of Defense.
+Only page IDs and names (as they appear in izkor's page addresses) are stored here. Stories and photos stay on izkor, which belongs to the Ministry of Defense.
 
 ## How it works
 
 - `site/` is the whole website, published with GitHub Pages. No server, database or analytics.
-- `site/data/` holds the page IDs, 500 per file. The browser picks one ID and loads only that file.
-- Every Sunday a GitHub job reads izkor's public sitemap and rebuilds `site/data/`.
+- `site/data/` holds the page IDs, 500 per file. The browser picks one ID and loads only that file. The QR link uses only this.
+- `site/card/` is the card other apps embed, and `site/embed/` shows developers how to add it.
+- `site/api/v1/` holds `[id, name]` pairs for the card and for apps with their own design.
+- Every Sunday a GitHub job reads izkor's public sitemap and rebuilds `site/data/` and `site/api/v1/`.
 - If the result looks wrong (under 25,000 pages, or more than 1% fewer than before), the job fails and the old list stays live.
+
+## For other developers
+
+Send them https://ner-lezichram.github.io/embed/.
+
+Their apps depend on `/card/` and `/api/v1/`. **Do not move them or change the file format.** For a different format, add `/api/v2/` and keep `v1` working.
 
 ## Normal operation
 
-Nothing to do. Once a quarter, open the link a few times and check that it lands on memorial pages.
+Nothing to do. Once a quarter, open the link and `/card/` a few times and check that they lead to memorial pages.
 
 ## When something breaks
 
@@ -25,7 +33,7 @@ Nothing to do. Once a quarter, open the link a few times and check that it lands
 | It keeps failing with "may be blocking this job" | Follow [Manual update](#manual-update). Do not disguise the browser or add proxies. Ask izkor@mod.gov.il to allow the job. |
 | It fails with "Count dropped" | Check izkor's sitemap. If the change is real, adjust the limits in `scripts/lib.py`. |
 | The schedule is switched off | **Actions** tab, choose the workflow, then **Enable**. |
-| Visitors see "דף לא נמצא" | izkor changed its addresses. Update `TARGET` in `site/redirect.js` and the pattern in `scripts/lib.py`. |
+| Visitors see "דף לא נמצא" | izkor changed its addresses. Update the address in `site/redirect.js`, `site/card/card.js` and the code samples in `site/embed/index.html`, and the pattern in `scripts/lib.py`. |
 | The job fails on `runs-on` | GitHub retired the `ubuntu-24.04` image. Change it in `.github/workflows/publish.yml`. |
 
 ## Manual update
