@@ -2,6 +2,8 @@
 
 A single link that sends each visitor to the memorial page of a random fallen soldier on [izkor.gov.il](https://www.izkor.gov.il).
 
+**Address (the one in the QR code):** https://ner-lezichram.github.io/
+
 Only page IDs are stored here. Names, stories and photos stay on izkor, which belongs to the Ministry of Defense.
 
 ## How it works
