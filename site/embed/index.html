@@ -11,7 +11,7 @@
 <body>
 <main>
   <h1>הוספת נר זיכרון לאפליקציה שלכם</h1>
-  <p>כרטיס קטן שמציג בכל טעינה שם של חלל או חללה ממערכות ישראל, עם קישור לדף הזיכרון באתר ״יזכור״. באתרי אינטרנט אין מה להתקין.</p>
+  <p>כרטיס קטן שמציג בכל טעינה חלל או חללה ממערכות ישראל: שם, דרגה, תאריך הנפילה והגיל, עם קישור לדף הזיכרון באתר ״יזכור״. באתרי אינטרנט אין מה להתקין.</p>
   <iframe class="preview" src="../card/?theme=dark" title="נר זיכרון" width="320" height="220"></iframe>
 
   <h2>אתר אינטרנט</h2>
@@ -122,6 +122,7 @@ class CandleViewController: UIViewController, WKUIDelegate {
 
   <h2>עיצוב משלכם: הנתונים עצמם</h2>
   <p>הקובץ <code dir="ltr">manifest.json</code> אומר כמה שמות יש (<code dir="ltr">count</code>) וכמה בכל קובץ (<code dir="ltr">chunk</code>). כל קובץ הוא רשימה של זוגות <code dir="ltr">[id, name]</code>. את כתובת דף הזיכרון בונים מהתבנית <code dir="ltr">url</code> שבו, כדי שהאפליקציה תמשיך לעבוד גם אם הכתובות ביזכור ישתנו.</p>
+  <p>דרגה, תאריך וגיל נמצאים ב־<code dir="ltr">details/N.json</code> (אותו מספר N), לפי <code dir="ltr">id</code>. השדות: <code dir="ltr">rank, death_date, age, death_label, age_label</code>. כל שדה עשוי להיות חסר. את <code dir="ltr">death_label</code> ו־<code dir="ltr">age_label</code> כדאי להציג כמו שהם: זה הניסוח של ״יזכור״, שכבר מתאים לזכר ולנקבה ולמי שנפטרו לאחר השירות.</p>
 
   <h3>JavaScript</h3>
   <pre dir="ltr"><code id="snippet-js">const BASE = 'https://ner-lezichram.github.io/api/v1/';
@@ -129,9 +130,12 @@ const get = async (file) =&gt; (await fetch(BASE + file)).json();
 
 const manifest = await get('manifest.json');
 const i = Math.floor(Math.random() * manifest.count);
-const list = await get(`${Math.floor(i / manifest.chunk)}.json`);
+const n = Math.floor(i / manifest.chunk);
+const list = await get(`${n}.json`);
 const [id, name] = list[(i % manifest.chunk) % list.length];
-const url = manifest.url.replace('{id}', id);</code></pre>
+const url = manifest.url.replace('{id}', id);
+const details = await get(`details/${n}.json`).catch(() =&gt; ({}));
+const info = details[id] ?? {}; // info.rank, info.death_label ...</code></pre>
 
   <h3>Python</h3>
   <pre dir="ltr"><code id="snippet-python">import json
@@ -146,9 +150,14 @@ def get(name):
 
 manifest = get("manifest.json")
 i = random.randrange(manifest["count"])
-chunk = get(f"{i // manifest['chunk']}.json")
+n = i // manifest["chunk"]
+chunk = get(f"{n}.json")
 soldier_id, name = chunk[i % manifest["chunk"] % len(chunk)]
-url = manifest["url"].replace("{id}", soldier_id)</code></pre>
+url = manifest["url"].replace("{id}", soldier_id)
+try:  # extras: carry on without them
+    info = get(f"details/{n}.json").get(soldier_id, {})  # info.get("rank") ...
+except OSError:
+    info = {}</code></pre>
 
   <h2>רק קישור</h2>
   <p>בכל מקום שאפשר לשים קישור (למשל בוט או אפליקציית שולחן העבודה): <a dir="ltr" href="https://ner-lezichram.github.io/">https://ner-lezichram.github.io/</a></p>

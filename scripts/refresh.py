@@ -10,11 +10,12 @@ do not add disguises or proxies: use the saved-files route and ask the Ministry.
 import os
 import re
 import sys
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scripts.lib import LOC, check_count, extract_soldiers, merge_stable, read_list, write_list
+from scripts.lib import LOC, check_count, extract_soldiers, merge_stable, read_list, realign_details, write_list
 
 SITE = "https://www.izkor.gov.il"
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +28,9 @@ READ_IN_PAGE = """async (path) => {
 }"""
 
 
-def download():
+@contextmanager
+def izkor_page():
+    """A browser page already on izkor, so requests made from it are the site's own kind."""
     os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / ".browsers"))
     from playwright.sync_api import sync_playwright
 
@@ -35,21 +38,26 @@ def download():
         browser = playwright.chromium.launch(channel="chromium")
         try:
             page = browser.new_page()
-            # Load a real page of the site first, then read the sitemaps from inside it.
+            # Load a real page of the site first, then read from inside it.
             first = page.goto(f"{SITE}/robots.txt", wait_until="load", timeout=60_000)
             if not first.ok:
                 raise RuntimeError(f"robots.txt returned HTTP {first.status}")
-
-            def read(path):
-                status, text = page.evaluate(READ_IN_PAGE, path)
-                if status != 200 or not re.search(r"<(urlset|sitemapindex)", text):
-                    raise RuntimeError(f"{path} returned HTTP {status} and no sitemap. The site may be blocking this job.")
-                return text
-
-            index = read("/sitemap-index.xml")
-            return [read("/" + urlsplit(loc).path.lstrip("/")) for loc in LOC.findall(index)]
+            yield page
         finally:
             browser.close()
+
+
+def download():
+    with izkor_page() as page:
+
+        def read(path):
+            status, text = page.evaluate(READ_IN_PAGE, path)
+            if status != 200 or not re.search(r"<(urlset|sitemapindex)", text):
+                raise RuntimeError(f"{path} returned HTTP {status} and no sitemap. The site may be blocking this job.")
+            return text
+
+        index = read("/sitemap-index.xml")
+        return [read("/" + urlsplit(loc).path.lstrip("/")) for loc in LOC.findall(index)]
 
 
 def main(files):
@@ -65,6 +73,7 @@ def main(files):
     today = datetime.now(timezone.utc).date().isoformat()
     write_list(DATA_DIR, merged, today)
     write_list(API_DIR, [[i, names[i]] for i in merged], today)
+    realign_details(API_DIR / "details", merged)
 
     added = len(set(merged) - set(previous))
     print(f"{len(merged)} soldiers ({added} added, {len(previous) + added - len(merged)} removed)")

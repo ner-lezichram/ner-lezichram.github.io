@@ -3,6 +3,7 @@
 __pycache__/
 site/data.next/
 site/api/v1.next/
+site/api/v1/details.next/
 
 # Internal notes, kept off the public repository
 HANDOFF.md

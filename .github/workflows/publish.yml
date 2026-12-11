@@ -66,6 +66,19 @@ jobs:
           git add -A site/data site/api manual
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh the list'
+            git pull --rebase
+            git push
+          fi
+
+      # Separate and last: if izkor's search changes, the list above is already saved.
+      - if: steps.mode.outputs.mode == 'fetch'
+        timeout-minutes: 10
+        run: |
+          uv run python -m scripts.details
+          git add -A site/api/v1/details
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh the details'
+            git pull --rebase
             git push
           fi
 
