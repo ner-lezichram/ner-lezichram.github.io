@@ -1,0 +1,9 @@
+[project]
+name = "ner-zikaron"
+version = "1.0.0"
+description = "Redirects to a random memorial page on izkor.gov.il"
+requires-python = ">=3.13"
+dependencies = ["playwright==1.65.2"]
+
+[tool.uv]
+package = false

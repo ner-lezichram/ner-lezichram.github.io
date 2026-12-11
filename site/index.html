@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>נר זיכרון</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div class="candle" aria-hidden="true"><span class="flame"></span><span class="wax"></span></div>
+    <h1>לזכרם</h1>
+    <p id="status" role="status">מעבירים לדף הזיכרון…</p>
+    <div id="fallback" hidden>
+      <p><a class="button" href="https://www.izkor.gov.il/fallen">לאתר יזכור</a></p>
+      <p><a href="./">לנסות שוב</a></p>
+    </div>
+    <noscript>
+      <p><a class="button" href="https://www.izkor.gov.il/fallen">לאתר יזכור</a></p>
+    </noscript>
+  </main>
+  <footer>הדף מפנה לאתר ״יזכור״ של משרד הביטחון</footer>
+  <script src="redirect.js"></script>
+</body>
+</html>
