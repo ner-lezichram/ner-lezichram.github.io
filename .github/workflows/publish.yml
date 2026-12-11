@@ -37,19 +37,33 @@ jobs:
       - run: uv sync --locked
       - run: uv run python -m unittest discover -s tests -t .
 
-      # A push only needs publishing. Scheduled and manual runs fetch first.
-      - if: github.event_name != 'push'
+      # fetch: scheduled or started by hand. manual: saved sitemap files were uploaded.
+      # none: an ordinary push, which only needs publishing.
+      - id: mode
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != push ]; then mode=fetch
+          elif compgen -G 'manual/*.xml' > /dev/null; then mode=manual
+          else mode=none
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - if: steps.mode.outputs.mode == 'fetch'
         run: |
           uv run playwright install --with-deps --no-shell chromium
           uv run python -m scripts.refresh
 
-      # The "checked" date changes every run, so there is a commit each week.
+      - if: steps.mode.outputs.mode == 'manual'
+        run: uv run python -m scripts.refresh manual/*.xml
+
+      # Only reached after a good list was built, so uploaded files (including old failed
+      # ones) can go. The "checked" date changes every run, so there is a commit each week.
       # That activity should stop GitHub from disabling the schedule.
-      - if: github.event_name != 'push'
+      - if: steps.mode.outputs.mode != 'none'
         run: |
+          rm -f manual/*.xml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A site/data
+          git add -A site/data manual
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh the list'
             git push

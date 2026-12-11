@@ -28,12 +28,7 @@ Nothing to do. Once a quarter, open the link a few times and check that it lands
 
 ## Manual update
 
-Only for when the weekly job is blocked. It needs a computer with [uv](https://docs.astral.sh/uv/).
-
-1. In a normal browser, open `https://www.izkor.gov.il/sitemap-index.xml`, then save each sitemap it lists as an `.xml` file (Ctrl+S). Keep these files **outside** the repository: they contain names.
-2. In the repository folder, run `uv run python -m scripts.refresh /path/to/sitemap-1.xml /path/to/sitemap-2.xml`.
-3. Commit `site/data` and push to `main`. The push publishes it.
-4. On GitHub, open **Actions** and enable the workflow if it shows as disabled. GitHub disables schedules after 60 days without activity.
+Only for when the weekly job is blocked. Save izkor's sitemap files from your browser and upload them to GitHub: see [manual/README.md](manual/README.md).
 
 ## Handing this over
 
