@@ -20,11 +20,20 @@ Nothing to do. Once a quarter, open the link a few times and check that it lands
 | Symptom | What to do |
 |---|---|
 | "Run failed" email | Open the **Actions** tab and choose **Re-run jobs**. |
-| It keeps failing with "may be blocking this job" | Follow [manual/README.md](manual/README.md). Do not disguise the browser or add proxies. Ask izkor@mod.gov.il to allow the job. |
+| It keeps failing with "may be blocking this job" | Follow [Manual update](#manual-update). Do not disguise the browser or add proxies. Ask izkor@mod.gov.il to allow the job. |
 | It fails with "Count dropped" | Check izkor's sitemap. If the change is real, adjust the limits in `scripts/lib.py`. |
 | The schedule is switched off | **Actions** tab, choose the workflow, then **Enable**. |
 | Visitors see "דף לא נמצא" | izkor changed its addresses. Update `TARGET` in `site/redirect.js` and the pattern in `scripts/lib.py`. |
 | The job fails on `runs-on` | GitHub retired the `ubuntu-24.04` image. Change it in `.github/workflows/publish.yml`. |
+
+## Manual update
+
+Only for when the weekly job is blocked. It needs a computer with [uv](https://docs.astral.sh/uv/).
+
+1. In a normal browser, open `https://www.izkor.gov.il/sitemap-index.xml`, then save each sitemap it lists as an `.xml` file (Ctrl+S). Keep these files **outside** the repository: they contain names.
+2. In the repository folder, run `uv run python -m scripts.refresh /path/to/sitemap-1.xml /path/to/sitemap-2.xml`.
+3. Commit `site/data` and push to `main`. The push publishes it.
+4. On GitHub, open **Actions** and enable the workflow if it shows as disabled. GitHub disables schedules after 60 days without activity.
 
 ## Handing this over
 
